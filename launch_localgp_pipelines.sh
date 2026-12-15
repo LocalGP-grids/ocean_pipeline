@@ -3,9 +3,10 @@
 
 # config ---------------------------
 runtag=OP20260921
-variable=absolute_salinity
+variable=potential_temperature
+#variable=absolute_salinity
 #levels=(15_20 15_300 300_700 700_1000 700_1850 1800_1850)
-levels=(10 20 30 40 50)
+levels=(240 260 280 300 320)
 startyear=2004 # inclusive
 endyear=2025   # inclusive
 sorteddir=/scratch/alpine/wimi7695/argo_doi_2026/sorted # whatever $target_dir/sorted was when you ran dl_sort.sh
@@ -27,14 +28,15 @@ done
 for ((year=startyear; year<=endyear; year++)); do
     for month in {1..12}; do
         monthstring=$(printf "%02d" "$month")
-        prep_id=$(bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month 0xDEADBEEF $runtag $variable "${level//_/,}" 0xDEADBEEF true)
+        prep_id=$(bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month 0xDEADBEEF $runtag $variable 0xDEADBEEF 0xDEADBEEF 0xDEADBEEF true)
         for level in "${levels[@]}"; do
             if [[ "$level" =~ ^[0-9]+_[0-9]+$ ]]; then
                 level_label="$level"
+                bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable None "${level//_/,}" $prep_id false
             else
                 level_label="${level}_${level}"
+                bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable "${level//_/,}" None $prep_id false
             fi
-            bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable "${level//_/,}" $prep_id false
         done
     done
 done
