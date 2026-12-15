@@ -7,14 +7,14 @@
 declare runtag=$5                               # unique ID for this run
 declare variable=$6        # 'absolute_salinity', 'potential_temperature', 'conservative_temperature', 'potential_density', 'mld', 'dynamic_height_anom', 'steric_hgt_anom', 'thermosteric_hgt_anom_linar', 'halosteric_hgt_anom_linear', 'thermosteric_hgt_anom', 'halosteric_hgt_anom'. Anything else will make the variable creation step a no op (ie assumes its already present).
 declare level=$7                                # dbar to interpolate to if interpolation is desired; None otherwise
-declare region=None                         # integration dbar region, string CSV, in integration mode
-declare selectprofiles=$9                  # 'true' to run data selection step (slow), 'false' to use previously run data-selection step with the same runtag. Nominally should only need to run true once for a list of downstream variable computations.
+declare layer=$8                         # integration layer, string CSV, in integration mode
+declare selectprofiles=${10}                  # 'true' to run data selection step (slow), 'false' to use previously run data-selection step with the same runtag. Nominally should only need to run true once for a list of downstream variable computations.
 declare localgp_target=$4			# LocalGP run directory the final matlab files should be placed in, typically /.../.../.../MonthlyInputs/2032_2068/.
 declare data_dir=$1                             # where is the relevant upstream data?
 declare year=$2                                 # year this data corresponds to
 declare month=$3                                # month this data corresponds to
 ## you probably don't need to touch the following
-declare slurmawait=$8                      # slurm job id to wait for successful completion of, typically when blocking a bunch of levels on a single selectprofiles=true run
+declare slurmawait=$9                      # slurm job id to wait for successful completion of, typically when blocking a bunch of levels on a single selectprofiles=true run
 declare simple_downsample='False'          # set to 'True' to just take the first item in a cluster of measurements (typically for me4oh); otherwise perform a depth and resolution heuristic to choose (requires a 'pressure' vector to be present)
 declare integration_mode=None             # integration method; currently only 'trapezoidal', or None if integration not desired
 declare upstream='argonc'                       # 'argovis', 'wod', 'argonc', 'me4oh' [wip, argonc and me4oh only reliable ones for now]
@@ -23,12 +23,12 @@ declare pqc='1,2'                                   # qc to keep for pressure, c
 declare tqc='1,2'                                   # qc to keep for temeprature
 declare sqc='1,2'                               # qc to keep for salinity
 declare wod_filetypes='PFL,MRB,CTD'		# WOD filetypes, wod only
-declare node_banlist='blanca-g4-u16-2,blanca-g4-u16-3'          # blanca nodes causing problems
+declare node_banlist='bhpc-c7-u19-10,bhpc-c7-u19-11,bhpc-c7-u19-14'          # blanca nodes causing problems
 # don't touch below this line -------------------------------------------------------------------
 
 # Input validation
-if [ "$#" -ne 9 ]; then
-  echo "Usage: $0 <directory contianing one month of upstream data> <year> <month> <LocalGP MonthlyInput dir> <runtag> <variable> <region> <slurm await code> <selectprofiles>" >&2
+if [ "$#" -ne 10 ]; then
+  echo "Usage: $0 <directory contianing one month of upstream data> <year> <month> <LocalGP MonthlyInput dir> <runtag> <variable> <level> <layer> <slurm await code> <selectprofiles>" >&2
   exit 1
 fi
 if [ ! -e "$data_dir" ]; then
@@ -52,9 +52,9 @@ if [[ $upstream == 'me4oh' ]]; then
 else
     qctag="p${pqc//,/}_t${tqc//,/}_s${sqc//,/}"
     selectionfile=${data_dir}/${runtag}_${year}_${month}_${qctag}_selected_profiles.parquet
-    if [[ "$region" != None ]]; then
-        region_tag=${region/,/_}
-        file_tag=${runtag}_${year}_${month}_${qctag}_${variable}_${region_tag}
+    if [[ "$layer" != None ]]; then
+        layer_tag=${layer/,/_}
+        file_tag=${runtag}_${year}_${month}_${qctag}_${variable}_${layer_tag}
     elif [[ "$level" != None ]]; then
         file_tag=${runtag}_${year}_${month}_${qctag}_${variable}_${level}_${level} # localgp gets weird if there isn't a shallow_deep level token, kludge in
     fi
@@ -77,7 +77,7 @@ if [[ $selectprofiles == 'true' ]]; then
     echo $prep_id
     exit
 else
-    declare varcreation=$(sbatch --parsable --exclude $node_banlist --dependency=afterok:$slurmawait variable_creation.slurm $selectionfile $varfile $variable $integration_mode $region $level)
+    declare varcreation=$(sbatch --parsable --exclude $node_banlist --dependency=afterok:$slurmawait variable_creation.slurm $selectionfile $varfile $variable $integration_mode $layer $level)
 fi
 
 # postprocessing: downsample as needed and turn into the matlab localgp expects
