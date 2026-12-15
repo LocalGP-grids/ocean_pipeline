@@ -247,3 +247,35 @@ def test_thalosteric_hgt_anom():
     specvol_halo_anom_ecco = [-4.36924437e-07, -4.36657737e-07, -4.36404036e-07, -4.36206545e-07,-4.75402010e-07, -6.28076054e-07, -7.49644010e-07, -7.50420613e-07,-6.62361201e-07, -5.40447336e-07, -4.19630837e-07, -3.13329791e-07,-2.21563308e-07, -1.38964942e-07, -6.12829957e-08,  1.04996222e-08,7.27337789e-08,  1.23388743e-07,  1.61614819e-07,  1.85469076e-07,1.95761426e-07,  2.02420824e-07,  2.19815357e-07,  2.53620636e-07,2.94866989e-07,  3.26099929e-07,  3.34745101e-07,  3.18857471e-07,2.84858223e-07,  2.43773983e-07,  2.06099201e-07,  1.77185261e-07,1.57259294e-07,  1.44593380e-07,  1.37825846e-07,  1.36193647e-07,1.38747663e-07,  1.44012557e-07,  1.50430965e-07,  1.56758695e-07,1.62392536e-07,  1.67371138e-07,  1.72369191e-07,  1.78255432e-07,1.84893928e-07,  1.90988658e-07]
     assert numpy.allclose(specvol_halo_anom, specvol_halo_anom_ecco), "specvol_halo_anom should match ECCO"
     assert numpy.allclose(helpers.ecco_steric_estimators('halosteric_hgt_anom', profile, [15,300], integration_mode='trapezoidal')[0], [-0.047653476336894325]), "halosteric_hgt_anom stability check"
+
+def test_write_profiles_parquet(tmp_path):
+    # check create / replace / append behavior of the writer shared by the input scripts
+
+    output_file = str(tmp_path / 'profiles.parquet')
+    argo = pandas.DataFrame({'float': [1, 2], 'cycle': ['001', '002D'], 'pressure': [[1.0, 2.0], [3.0]], 'filetype': ['argo', 'argo']})
+    wod = pandas.DataFrame({'float': [-1], 'cycle': ['15514624'], 'pressure': [[4.0, 5.0, 6.0]], 'filetype': ['wod']})
+
+    helpers.write_profiles_parquet(argo, output_file, True, 'argo')
+    assert pandas.read_parquet(output_file)['cycle'].tolist() == ['001', '002D'], 'append with no file yet should create it'
+
+    helpers.write_profiles_parquet(wod, output_file, True, 'wod')
+    df = pandas.read_parquet(output_file)
+    assert df['cycle'].tolist() == ['001', '002D', '15514624'], 'append should add new rows after the rows from other sources'
+    assert df['float'].tolist() == [1, 2, -1], 'append should add new rows after the rows from other sources'
+    assert [list(x) for x in df['pressure']] == [[1.0, 2.0], [3.0], [4.0, 5.0, 6.0]], 'per-level lists should survive the append'
+
+    helpers.write_profiles_parquet(wod, output_file, True, 'wod')
+    assert pandas.read_parquet(output_file)['cycle'].tolist() == ['001', '002D', '15514624'], 'appending the same source again (a requeued job) should not double its rows'
+
+    helpers.write_profiles_parquet(argo.iloc[0:1], output_file, True, 'argo')
+    assert pandas.read_parquet(output_file)['cycle'].tolist() == ['15514624', '001'], 're-running a source with a stricter selection should drop its profiles that no longer pass'
+
+    helpers.write_profiles_parquet(argo.iloc[0:0], output_file, True, 'argo')
+    assert pandas.read_parquet(output_file)['cycle'].tolist() == ['15514624'], 're-running a source that now selects nothing should remove its old rows and keep the other sources'
+
+    with pytest.raises(ValueError):
+        helpers.write_profiles_parquet(wod.rename(columns={'cycle': 'uid'}), output_file, True, 'wod')
+    assert pandas.read_parquet(output_file)['cycle'].tolist() == ['15514624'], 'a refused append should leave the file alone'
+
+    helpers.write_profiles_parquet(argo, output_file, False, 'argo')
+    assert pandas.read_parquet(output_file)['cycle'].tolist() == ['001', '002D'], 'without append, the whole file is replaced'

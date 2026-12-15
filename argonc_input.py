@@ -22,12 +22,14 @@ parser.add_argument("--salinity_qc", type=parse_list, help="salinity QC flags to
 parser.add_argument("--pressure_qc", type=parse_list, help="pressure QC flags to accept")
 parser.add_argument("--data_dir", type=str, help="directory with Argovis JSON")
 parser.add_argument("--output_file", type=str, help="name of output file, with path.")
+parser.add_argument("--append", action='store_true', help="if set and output_file already exists, keep the profiles in it from other data sources, and replace any from an earlier run of this script with the new ones.")
 args = parser.parse_args()
 
 year = args.year
 month = f'{args.month:02d}'
 
 source_dir = args.data_dir
+filetype = 'argo_nc_https://www.seanoe.org/data/00311/42182#116315/'    # same for every profile; --append also uses it to recognize rows from an earlier run of this script
 
 julds = []
 lats = []
@@ -70,7 +72,6 @@ for fn in glob.glob(os.path.join(source_dir, '*.nc')):
     if DIRECTION == 'D':
         cycle += 'D'
     DATA_MODE = xar['DATA_MODE'].to_dict()['data'][0].decode('UTF-8')
-    filetype = 'argo_nc_https://www.seanoe.org/data/00311/42182#116315/'
     presvar = 'PRES'
     tempvar = 'TEMP'
     psalvar = 'PSAL'
@@ -175,5 +176,6 @@ df = pandas.DataFrame({
     'flag': flags
 })
 
-rejects.to_parquet(os.path.join(source_dir, os.path.basename(args.output_file).split('.')[0] + '_rejects.parquet'), engine='pyarrow')
-df.to_parquet(args.output_file, engine='pyarrow')
+# rejects are never appended: each input script writes its own rejects file, tagged with its data source so they don't overwrite each other
+rejects.to_parquet(os.path.join(source_dir, os.path.basename(args.output_file).split('.')[0] + '_argo_rejects.parquet'), engine='pyarrow')
+helpers.write_profiles_parquet(df, args.output_file, args.append, filetype)

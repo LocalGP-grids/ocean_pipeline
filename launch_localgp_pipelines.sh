@@ -28,14 +28,14 @@ done
 for ((year=startyear; year<=endyear; year++)); do
     for month in {1..12}; do
         monthstring=$(printf "%02d" "$month")
-        prep_id=$(bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month 0xDEADBEEF $runtag $variable 0xDEADBEEF 0xDEADBEEF 0xDEADBEEF true)
+        prep_id=$(bash pipeline_argonc2localgp.sh ${sorteddir}/${year}_${monthstring} $year $month 0xDEADBEEF $runtag $variable 0xDEADBEEF 0xDEADBEEF 0xDEADBEEF true)
         for level in "${levels[@]}"; do
             if [[ "$level" =~ ^[0-9]+_[0-9]+$ ]]; then
                 level_label="$level"
-                bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable None "${level//_/,}" $prep_id false
+                bash pipeline_argonc2localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable None "${level//_/,}" $prep_id false
             else
                 level_label="${level}_${level}"
-                bash pipeline4localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable "${level//_/,}" None $prep_id false
+                bash pipeline_argonc2localgp.sh ${sorteddir}/${year}_${monthstring} $year $month ${rundir}/${variable}/${runtag}/${level}/MonthlyInput/${startyear}_${endyear}/${camelvar}_${monthstring}_${year}_${level_label}.mat $runtag $variable "${level//_/,}" None $prep_id false
             fi
         done
     done
