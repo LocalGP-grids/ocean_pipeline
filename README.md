@@ -29,8 +29,12 @@ Set the config varibles at the top of `dl_sort.sh` and run it to download a tarb
 
 ### 2. Processing pipeline (1 / LocalGP map)
 
-Once input netCDF files are sorted by month, `launch_localgp_pipelines.sh` supports preparing these files for consumption by localGP:
+Once input netCDF files are sorted by month, `launch_localgp_pipelines.sh` supports launching a few pipelines simultaneously, typically 5 or so layers for otherwise identical configs:
 
- - Start by setting appropriate variables for this run in the block at the top of `launch_localgp_pipelines.sh`. There are some others at the top of `pipeline4localgp.sh` which you can probably leave alone.
+ - Start by setting appropriate variables for this run in the block at the top of `launch_localgp_pipelines.sh`. There are some others at the top of `pipeline_argonc2localgp.sh` which you can probably leave alone.
  - Run `bash launch_localgp_pipelines.sh` to launch an appropriate pipeline of jobs for the study period on a slurm-managed cluster.
  - The LoclGP run directories created in this step will, upon completion, have their MonthlyInput directories populated with data selected according to the parameters set, and you're ready to run LocalGP.
+
+## Drafts
+
+A number of ad-hoc fact-finding projects attempted to feed data from other projects (ME4OH, argovis) through this pipeline; useful leftovers may be found in `pipeline4localgp.sh` and project specific scripts, but any workflow not outlined above should not be treated as production ready. 

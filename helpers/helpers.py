@@ -16,7 +16,7 @@
 # 16384: ECCO thermosteric_hgt_anom estimator failed
 # 32768: ECCO halosteric_hgt_anom estimator failed
 
-import numpy, datetime, scipy.interpolate, scipy.integrate, math, operator, juliandate, bisect, warnings, xarray, gsw
+import numpy, datetime, scipy.interpolate, scipy.integrate, math, operator, juliandate, bisect, warnings, xarray, gsw, os, pandas
 
 def mljul(year, month, day, time):
     # compute something appropriate to interpret as matlab's julian day
@@ -416,6 +416,35 @@ def safe_open_dataset(fn):
                 print(f"⚠️ Time cast warning in: {fn}; JULD: {str(date)}, JULD_QC: {juldqc}, REFERENCE_DATE_TIME: {refdate}")
 
         return xar
+
+def write_profiles_parquet(df, output_file, append, filetype):
+    # write the dataframe of selected profiles made by an input script (argonc_input.py, wodnc_input.py...) to <output_file>.
+    # filetype is the value that input script puts in the 'filetype' column of every row it makes.
+    # append False: write df as <output_file>, replacing any file already there.
+    # append True: if <output_file> doesn't exist, create it. If it does exist:
+    #   1. throw away the rows already in it that have this same filetype (left over from an earlier run of the same input script),
+    #   2. keep the rows with any other filetype (they came from other data sources),
+    #   3. add the rows of df after them.
+    # So running the same input script again (say, after slurm requeues the job) replaces its rows instead of doubling them.
+    # The price: two different batches with the same filetype can't share a file; the second replaces the first.
+
+    if append and os.path.exists(output_file):
+        existing = pandas.read_parquet(output_file, engine='pyarrow')
+        # refuse to mix files with different columns, rather than quietly filling the gaps with NaN
+        if list(existing.columns) != list(df.columns):
+            raise ValueError(f'cannot append to {output_file}: it has columns {list(existing.columns)}, but the new data has {list(df.columns)}')
+        other_sources = existing[existing['filetype'] != filetype]
+        print(f'appending to {output_file}: replacing {len(existing) - len(other_sources)} old rows of filetype {filetype} with {len(df)} new ones, keeping {len(other_sources)} rows from other sources')
+        if len(df) == 0:
+            df = other_sources.reset_index(drop=True)
+        elif len(other_sources) > 0:
+            df = pandas.concat([other_sources, df], ignore_index=True)
+
+    # write to a temporary file and then rename it over the real one,
+    # so a job killed mid-write can't leave a half-written parquet file where the profiles already collected used to be.
+    temp_file = output_file + '.tmp'
+    df.to_parquet(temp_file, engine='pyarrow')
+    os.replace(temp_file, output_file)
 
 def ecco_steric_estimators(estimator, row, pressure_range, integration_mode, ecco_stationary=False):
     # ECCO steric height estimators following https://ecco-v4-python-tutorial.readthedocs.io/Steric_height.html
