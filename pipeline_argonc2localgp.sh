@@ -1,6 +1,6 @@
-# pipeline file to consume one month of data from any of several different upstream datasets and prepare them for localGP; see variable 'upstream' for supported data upstreams,
-# and README.md for broader comments on data download and preparation before this step.
-# usage: bash pipeline4localgp.sh <directory contianing one month of upstream data> <year> <month>
+# pipeline file to consume one month of data from argo nc files and prepare them for localGP;
+# see README.md for broader comments on data download and preparation before this step.
+# usage: see example in launch_localgp_pipelines.sh
 
 # set your run configuration here----------------------------------------------------------------
 
@@ -17,7 +17,6 @@ declare month=$3                                # month this data corresponds to
 declare slurmawait=$9                      # slurm job id to wait for successful completion of, typically when blocking a bunch of levels on a single selectprofiles=true run
 declare simple_downsample='False'          # set to 'True' to just take the first item in a cluster of measurements (typically for me4oh); otherwise perform a depth and resolution heuristic to choose (requires a 'pressure' vector to be present)
 declare integration_mode=None             # integration method; currently only 'trapezoidal', or None if integration not desired
-declare upstream='argonc'                       # 'argovis', 'wod', 'argonc', 'me4oh' [wip, argonc and me4oh only reliable ones for now]
 declare pqc='1,2'                                   # qc to keep for pressure, can be single valued (0) or string CSV ('0,1')
 declare tqc='1,2'                                   # qc to keep for temeprature
 declare sqc='1,2'                               # qc to keep for salinity

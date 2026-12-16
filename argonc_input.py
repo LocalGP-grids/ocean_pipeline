@@ -29,6 +29,10 @@ year = args.year
 month = f'{args.month:02d}'
 
 source_dir = args.data_dir
+# a data directory that doesn't exist is treated like a month with no profiles: say so loudly in the log, then carry on,
+# so the output and rejects files are still written (with nothing from this script in them) and the rest of the pipeline isn't blocked.
+if not os.path.isdir(source_dir):
+    print(f'WARNING: data directory {source_dir} does not exist; treating it as a month with no profiles.')
 filetype = 'argo_nc_https://www.seanoe.org/data/00311/42182#116315/'    # same for every profile; --append also uses it to recognize rows from an earlier run of this script
 
 julds = []
@@ -176,6 +180,7 @@ df = pandas.DataFrame({
     'flag': flags
 })
 
+# rejects go right beside the output file: <output file name without .parquet>_argo_rejects.parquet
 # rejects are never appended: each input script writes its own rejects file, tagged with its data source so they don't overwrite each other
-rejects.to_parquet(os.path.join(source_dir, os.path.basename(args.output_file).split('.')[0] + '_argo_rejects.parquet'), engine='pyarrow')
+rejects.to_parquet(os.path.splitext(args.output_file)[0] + '_argo_rejects.parquet', engine='pyarrow')
 helpers.write_profiles_parquet(df, args.output_file, args.append, filetype)
