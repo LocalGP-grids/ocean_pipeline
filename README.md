@@ -35,6 +35,20 @@ Once input netCDF files are sorted by month, `launch_localgp_pipelines.sh` suppo
  - Run `bash launch_localgp_pipelines.sh` to launch an appropriate pipeline of jobs for the study period on a slurm-managed cluster.
  - The LoclGP run directories created in this step will, upon completion, have their MonthlyInput directories populated with data selected according to the parameters set, and you're ready to run LocalGP.
 
+## WOD + Argo netCDF -> localGP
+
+### 1. Download & sort (1 / upstream dataset)
+
+ - Follow the instruction in the download and sort section of the Argo only path (above)
+ - Choose your WOD data via WODselect. Make sure to download data in netCDF format, one cast per file, with WOD QC flags
+ - unzip your WOD archives all into the same directory with nothing else in it
+ - look in sort_wodnc.slurm; the first argument to sort_wodnc.py therein should be the directory you just unzipped all your WOD profiles to.
+ - submit sort_wodnc.slurm to sort the WOD profiles by year and month.
+
+### 2. Processing pipeline (1 / LocalGP map)
+
+TBD
+
 ## Drafts
 
 A number of ad-hoc fact-finding projects attempted to feed data from other projects (ME4OH, argovis) through this pipeline; useful leftovers may be found in `pipeline4localgp.sh` and project specific scripts, but any workflow not outlined above should not be treated as production ready. 

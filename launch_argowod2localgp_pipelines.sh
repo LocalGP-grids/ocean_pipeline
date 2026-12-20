@@ -9,8 +9,8 @@ levels=(15_20 15_300 300_700 700_1000 700_1850 1800_1850)
 startyear=1993 # inclusive
 endyear=2025   # inclusive
 argo_sorteddir=/scratch/alpine/wimi7695/argo_doi_2026/sorted # whatever $target_dir/sorted was when you ran dl_sort.sh
-wod_sorteddir=TBD
-output_sorteddir=TBD
+wod_sorteddir=/scratch/alpine/wimi7695/wod/
+output_sorteddir=/scratch/alpine/wimi7695/argowod/AW20261217
 rundir=/scratch/alpine/wimi7695/localGP_results
 localgpdir=/pl/active/giglio/localGP/localGP # a blank copy of the localGP repo, https://github.com/argovis/localGP, with MasksInput populated and an empty MonthlyInput dir.
 # end config -----------------------
@@ -29,6 +29,7 @@ done
 for ((year=startyear; year<=endyear; year++)); do
     for month in {1..12}; do
         monthstring=$(printf "%02d" "$month")
+        mkdir -p ${output_sorteddir}/${year}_${monthstring}
         prep_id=$(bash pipeline_argoncwodnc2localgp.sh ${argo_sorteddir}/${year}_${monthstring} ${wod_sorteddir}/${year}_${monthstring} ${output_sorteddir}/${year}_${monthstring} $year $month 0xDEADBEEF $runtag $variable 0xDEADBEEF 0xDEADBEEF 0xDEADBEEF true)
         for level in "${levels[@]}"; do
             if [[ "$level" =~ ^[0-9]+_[0-9]+$ ]]; then
