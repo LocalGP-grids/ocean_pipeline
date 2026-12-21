@@ -33,14 +33,6 @@ if [ "$#" -ne 12 ]; then
   echo "Usage: $0 <directory contianing one month of argo upstream data> <dir containing one month of wod upstream data> <dir to write interim parquet files to> <year> <month> <LocalGP MonthlyInput dir> <runtag> <variable> <level> <layer> <slurm await code> <selectprofiles>" >&2
   exit 1
 fi
-if [ ! -e "$argo_data_dir" ]; then
-  echo "Error: Path '$argo_data_dir' does not exist." >&2
-  exit 1
-fi
-if [ ! -e "$wod_data_dir" ]; then
-  echo "Error: Path '$wod_data_dir' does not exist." >&2
-  exit 1
-fi
 if [ ! -e "$output_dir" ]; then
   echo "Error: Path '$output_dir' does not exist." >&2
   exit 1
