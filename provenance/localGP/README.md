@@ -265,6 +265,7 @@ Development run for our first argo + wod run, in support of the us state of the 
  - localGP
    - tag: https://github.com/argovis/localGP/releases/tag/OP20260507
    - input masks: https://github.com/argovis/localGP_masks/releases/tag/OP20260110
+   - MLE adopted from corresponding OP20260509 runs
  - data origins:
    - argo: https://doi.org/10.17882/42182#125185
    - wod: CTD + MRB with temperature + salinity profiles, 1993-2025 from WODselect
