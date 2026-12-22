@@ -5,7 +5,6 @@
 runtag=AW20261217
 variable=potential_temperature
 levels=(15_20 15_300 300_700 700_1000 700_1850 1800_1850)
-#levels=(240 260 280 300 320)
 startyear=1993 # inclusive
 endyear=2025   # inclusive
 argo_sorteddir=/scratch/alpine/wimi7695/argo_doi_2026/sorted # whatever $target_dir/sorted was when you ran dl_sort.sh

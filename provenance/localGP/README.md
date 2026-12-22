@@ -253,3 +253,20 @@ Captures some basic scripting corrections and improvements to ocean_pipeline.
    - tag: https://github.com/argovis/localGP/releases/tag/OP20260507
    - input masks: https://github.com/argovis/localGP_masks/releases/tag/OP20260110
  - data origin: https://doi.org/10.17882/42182#125185
+
+
+## AW20261217
+
+Development run for our first argo + wod run, in support of the us state of the climate project.
+
+ - python env: https://github.com/argovis/ocean_pipeline/blob/main/provenance/environments/python-dev-env.txt
+ - ocean-pipeline
+   - tag: commit 77f154ee033b8fcded996c3cbcb9a415684df7c1
+ - localGP
+   - tag: https://github.com/argovis/localGP/releases/tag/OP20260507
+   - input masks: https://github.com/argovis/localGP_masks/releases/tag/OP20260110
+ - data origins:
+   - argo: https://doi.org/10.17882/42182#125185
+   - wod: CTD + MRB with temperature + salinity profiles, 1993-2025 from WODselect
+
+

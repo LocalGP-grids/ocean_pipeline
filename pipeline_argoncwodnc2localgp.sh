@@ -25,7 +25,7 @@ declare argo_sqc='1,2'                               # qc to keep for salinity
 declare wod_zqc='0'
 declare wod_tqc='0'
 declare wod_sqc='0'
-declare node_banlist='bhpc-c7-u19-10,bhpc-c7-u19-11,bhpc-c7-u19-14'          # blanca nodes causing problems
+declare node_banlist='blanca-g4-u12-1'          # blanca nodes causing problems
 # don't touch below this line -------------------------------------------------------------------
 
 # Input validation

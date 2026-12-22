@@ -47,7 +47,11 @@ Once input netCDF files are sorted by month, `launch_localgp_pipelines.sh` suppo
 
 ### 2. Processing pipeline (1 / LocalGP map)
 
-TBD
+Once input netCDF files are sorted by month, `launch_argowod2localgp_pipelines.sh` supports launching a few pipelines simultaneously, typically 5 or so layers for otherwise identical configs:
+
+ - Start by setting appropriate variables for this run in the block at the top of `launch_argowod2localgp_pipelines.sh`. There are some others at the top of `pipeline_argoncwodnc2localgp.sh ` which you can probably leave alone.
+ - Run `bash pipeline_argoncwodnc2localgp.sh ` to launch an appropriate pipeline of jobs for the study period on a slurm-managed cluster.
+ - The LoclGP run directories created in this step will, upon completion, have their MonthlyInput directories populated with data selected according to the parameters set, and you're ready to run LocalGP.
 
 ## Drafts
 
